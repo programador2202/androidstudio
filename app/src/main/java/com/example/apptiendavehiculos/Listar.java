@@ -7,9 +7,7 @@ import android.widget.ListView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -28,7 +26,6 @@ public class Listar extends AppCompatActivity {
     ListView lsVehiculos;
     private final String URL = "http://192.168.56.1:3000/vehiculos";
 
-    //canal de comunicacion
     RequestQueue requestQueue;
 
     private void loadUI() {
@@ -40,26 +37,15 @@ public class Listar extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_listar);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            //Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            //v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> insets);
+
         loadUI();
         getData();
-        renderData();
     }
 
-    /**
-     * Obtiene los datos del web Service
-     */
-
     private void getData() {
-
-        //1. HABILITAR UN CANAL DE COMUNICACION
         requestQueue = Volley.newRequestQueue(this);
-
-        //2. PREPARAR /RECIBIR DATOS DEL SERVICIO -> enviara un arreglo de objetos json
 
         JsonArrayRequest jsonArrayRequest = new JsonArrayRequest(
                 Request.Method.GET,
@@ -68,36 +54,36 @@ public class Listar extends AppCompatActivity {
                 new Response.Listener<JSONArray>() {
                     @Override
                     public void onResponse(JSONArray jsonArray) {
-                        Log.d("Datos Recibidos Con exito", jsonArray.toString());
+                        Log.d("Datos Recibidos", jsonArray.toString());
+                        renderData(jsonArray);
                     }
                 },
                 new Response.ErrorListener() {
                     @Override
-                    public void onErrorResponse(VolleyError volleyError) {
-                        Log.e("Error en el servicio:", volleyError.toString());
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("Error en el servicio:", error.toString());
                     }
                 }
         );
 
-        //3. EJECUTAR LA SOLICITUD
-
         requestQueue.add(jsonArrayRequest);
-    }//getData()
+    }
 
     private void renderData(JSONArray jsonArray) {
         try {
-            ArrayAdapter adapter; //mostrar datos en el ListView
-            ArrayList<String> listaVehiculos = new ArrayList<>(); //contenedor de datos
+            ArrayList<String> listaVehiculos = new ArrayList<>();
 
             for (int i = 0; i < jsonArray.length(); i++) {
                 JSONObject jsonObject = jsonArray.getJSONObject(i);
-
                 listaVehiculos.add(jsonObject.getString("marca") + " " + jsonObject.getString("modelo"));
-
             }
-            //adaptador,//plantilla,datos
 
-            adapter = new ArrayAdapter(this, android.R.layout.simple_list_item_1, listaVehiculos);
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                    this,
+                    android.R.layout.simple_list_item_1,
+                    listaVehiculos
+            );
+
             lsVehiculos.setAdapter(adapter);
 
         } catch (Exception error) {
