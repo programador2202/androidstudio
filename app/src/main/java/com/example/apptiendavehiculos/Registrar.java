@@ -25,7 +25,7 @@ import org.json.JSONObject;
 
 public class Registrar extends AppCompatActivity {
 
-    EditText marca,modelo,placa,precio,color;
+    EditText marca, modelo, placa, precio, color;
     Button btnGuardar;
     private final String URL = "http://192.168.56.1:3000/vehiculos";
 
@@ -33,12 +33,12 @@ public class Registrar extends AppCompatActivity {
     RequestQueue requestQueue;
 
     private void loadUI() {
-       marca= findViewById(R.id.marca);
-       modelo=findViewById(R.id.modelo);
-       placa=findViewById(R.id.placa);
-       precio=findViewById(R.id.precio);
-       color=findViewById(R.id.color);
-       btnGuardar=findViewById(R.id.btnGuardar);
+        marca = findViewById(R.id.marca);
+        modelo = findViewById(R.id.modelo);
+        placa = findViewById(R.id.placa);
+        precio = findViewById(R.id.precio);
+        color = findViewById(R.id.color);
+        btnGuardar = findViewById(R.id.btnGuardar);
     }
 
 
@@ -62,48 +62,54 @@ public class Registrar extends AppCompatActivity {
             }
         });
     }//ONCREATE
-    private void sendDataWS(){
+
+    private void sendDataWS() {
         requestQueue = Volley.newRequestQueue(this);
 
-        //crear n objeto json con los datos requeridos
-
-        JSONObject jsonObject = new JSONObject();
-        try{
-            jsonObject.put("marca",marca.getText().toString());
-            jsonObject.put("modelo",modelo.getText().toString());
-            jsonObject.put("color",color.getText().toString());
-            jsonObject.put("precio",precio.getText().toString());
-            jsonObject.put("placa",placa.getText().toString());
-
-        }catch (Exception error){
-            Log.e("Error en JSON",error.toString());
+        if (marca.getText().toString().isEmpty() ||
+                modelo.getText().toString().isEmpty() ||
+                color.getText().toString().isEmpty() ||
+                precio.getText().toString().isEmpty() ||
+                placa.getText().toString().isEmpty()) {
+            Toast.makeText(this, "Completa todos los campos", Toast.LENGTH_SHORT).show();
+            return;
         }
 
-        JsonObjectRequest jsonObjectRequest= new JsonObjectRequest(
+        JSONObject jsonObject = new JSONObject();
+        try {
+            jsonObject.put("marca", marca.getText().toString());
+            jsonObject.put("modelo", modelo.getText().toString());
+            jsonObject.put("color", color.getText().toString());
+            jsonObject.put("precio", precio.getText().toString());
+            jsonObject.put("placa", placa.getText().toString());
+        } catch (Exception error) {
+            Log.e("Error en JSON", error.toString());
+        }
+
+        JsonObjectRequest jsonObjectRequest = new JsonObjectRequest(
                 Request.Method.POST,
                 URL,
-                null,
+                jsonObject,
                 new Response.Listener<JSONObject>() {
                     @Override
-                    public void onResponse(JSONObject jsonObject) {
-                    try{
-                        String id =jsonObject.getString("id");
-                        Toast.makeText(getApplicationContext(),id,Toast.LENGTH_SHORT).show();
-                    }catch (Exception error){
-                        Log.e("Error en JSON",error.toString());
-                    }
-
-
+                    public void onResponse(JSONObject response) {
+                        try {
+                            String id = response.getString("id");
+                            Toast.makeText(getApplicationContext(), "Vehículo registrado con ID: " + id, Toast.LENGTH_SHORT).show();
+                        } catch (Exception error) {
+                            Log.e("Error en JSON", error.toString());
+                        }
                     }
                 },
                 new Response.ErrorListener() {
                     @Override
-                    public void onErrorResponse(VolleyError volleyError) {
-                        Log.e("Error en WS:", volleyError.toString());
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e("Error en WS:", error.toString());
+                        Toast.makeText(getApplicationContext(), "Error al conectar con el servidor", Toast.LENGTH_LONG).show();
                     }
                 }
-
         );
+
         requestQueue.add(jsonObjectRequest);
     }
 }
